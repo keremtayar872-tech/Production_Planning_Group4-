@@ -6,21 +6,23 @@ library(ggplot2)
 library(forecast)
 library(lpSolve)
 
-source("R/learnin_curve.R")        # Ödev 1
-source("R/utils_forecasting.R")    # Ödev 2
+source("R/learnin_curve.R")          # Ödev 1
+source("R/utils_forecasting.R")      # Ödev 2
 source("R/mod_stationary.R")
 source("R/mod_trend.R")
 source("R/mod_seasonal.R")
 source("R/mod_box_jenkins.R")
 
-source("R/utils_aggregate.R")      # Ödev 3: Toplu Planlama
-source("R/mod_agg_heuristic.R")    # Ödev 3: Heuristic Plans
-source("R/mod_agg_lp.R")           # Ödev 3: LP Model
-source("R/mod_agg_transport.R")    # Ödev 3: Transportation Method
-source("R/mod_agg_disagg.R")       # Ödev 3: Disaggregation (Square-Root Rule)
+source("R/utils_aggregate.R")        # Ödev 3: Toplu Planlama
+source("R/mod_agg_heuristic.R")      # Ödev 3: Heuristic Plans
+source("R/mod_agg_lp.R")             # Ödev 3: LP Model
+source("R/mod_agg_transport.R")      # Ödev 3: Transportation Method
+source("R/mod_agg_disagg.R")         # Ödev 3: Disaggregation (Square-Root Rule)
 
-source("R/mod_facility_layout.R")  # Ödev 4: Facility Layout
-source("R/mod_facility_location.R")# Ödev 4: Facility Location
+source("R/mod_facility_layout.R")    # Ödev 4: Facility Layout
+source("R/mod_facility_location.R")  # Ödev 4: Facility Location
+
+source("R/mod_inventory_planning.R") # Ödev 5: Inventory Planning
 
 ui <- navbarPage(
   title = "Production Planning & Control",
@@ -52,6 +54,14 @@ ui <- navbarPage(
              tabPanel("Weighted Factor & Break-Even", loc_wf_be_ui("loc_wf_be")),
              tabPanel("Load-Distance & Centre of Gravity", loc_ld_cog_ui("loc_ld_cog")),
              tabPanel("Single New Facility", loc_single_ui("loc_single"))
+  ),
+  
+  navbarMenu("Inventory Planning",
+             tabPanel("ABC Analysis", inv_abc_ui("inv_abc")),
+             tabPanel("EOQ & Reorder Point", inv_eoq_ui("inv_eoq")),
+             tabPanel("Production Lot Size (EPQ)", inv_epq_ui("inv_epq")),
+             tabPanel("All-Units Quantity Discount", inv_discount_ui("inv_disc")),
+             tabPanel("Single Period (Newsvendor)", inv_newsvendor_ui("inv_nv"))
   )
 )
 
@@ -74,6 +84,12 @@ server <- function(input, output, session) {
   loc_wf_be_server("loc_wf_be")
   loc_ld_cog_server("loc_ld_cog")
   loc_single_server("loc_single")
+  
+  inv_abc_server("inv_abc")
+  inv_eoq_server("inv_eoq")
+  inv_epq_server("inv_epq")
+  inv_discount_server("inv_disc")
+  inv_newsvendor_server("inv_nv")
 }
 
 shinyApp(ui, server)
