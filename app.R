@@ -12,6 +12,8 @@ source("R/mod_stationary.R")
 source("R/mod_trend.R")
 source("R/mod_seasonal.R")
 source("R/mod_box_jenkins.R")
+source("R/mod_facility_layout.R")
+source("R/mod_facility_location.R")
 
 source("R/utils_aggregate.R")    # Ödev 3: Toplu Planlama
 source("R/mod_agg_heuristic.R")  # Ödev 3: Heuristic Plans
@@ -37,6 +39,17 @@ ui <- navbarPage(
              tabPanel("Linear Programming (LP)", agg_lp_ui("agg_lp_1")),
              tabPanel("Transportation Method", agg_transport_ui("agg_trans_1")),
              tabPanel("Disaggregation (Square-Root Rule)", agg_disagg_ui("agg_disagg_1"))
+  ),
+  navbar_menu(
+    "Facility Layout",
+    tabPanel("From-To Chart", layout_fromto_ui("lay_fromto")),
+    tabPanel("Assignment Model (Hungarian)", layout_assign_ui("lay_assign")),
+    tabPanel("Pairwise Exchange (CRAFT)", layout_craft_ui("lay_craft"))
+  ),
+  navbar_menu("Facility Location",
+    tabPanel("Weighted Factor & Break-Even", loc_wf_be_ui("loc_wf_be")),
+    tabPanel("Load-Distance & Centre of Gravity", loc_ld_cog_ui("loc_ld_cog")),
+    tabPanel("Single New Facility", loc_single_ui("loc_single"))
   )
 )
 
@@ -51,6 +64,14 @@ server <- function(input, output, session) {
   agg_lp_server("agg_lp_1")
   agg_transport_server("agg_trans_1")
   agg_disagg_server("agg_disagg_1")
+  
+  layout_fromto_server("lay_fromto")
+  layout_assign_server("lay_assign")
+  layout_craft_server("lay_craft")
+
+  loc_wf_be_server("loc_wf_be")
+  loc_ld_cog_server("loc_ld_cog")
+  loc_single_server("loc_single")
 }
 
 shinyApp(ui, server)
