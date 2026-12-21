@@ -29,7 +29,8 @@ box_jenkins_ui <- function(id) {
       
       mainPanel(
         h4("Diagnostic Plots (ACF & PACF)"),
-        plotOutput(ns("acf_pacf_plot"), height = "300px"),
+        plotOutput(ns("acf_pacf_plot"), height = "550px"),
+        h5(textOutput(ns("arima_summary"))),
         hr(),
         h4("ARIMA Forecast Plot"),
         plotOutput(ns("plot")),
@@ -69,27 +70,23 @@ box_jenkins_server <- function(id) {
       selectInput(ns("selected_col"), "Select Demand / Series Column", choices = numeric_cols)
     })
     
-    output$acf_pacf_plot <- renderPlot({
-      req(raw_data(), input$selected_col)
-      y <- as.numeric(raw_data()[[input$selected_col]])
-      y <- y[!is.na(y)]
-      
-      par(mfrow = c(1, 2))
-      acf(y, main = "Autocorrelation (ACF)")
-      pacf(y, main = "Partial Autocorrelation (PACF)")
-    })
-    
     results <- reactive({
-      req(raw_data(), input$selected_col)
+      req(raw_data(), input$selected_col, input$horizon >= 1)
       y_raw <- as.numeric(raw_data()[[input$selected_col]])
+      y_raw <- y_raw[!is.na(y_raw)]
+      req(length(y_raw) >= 3)
       n_obs <- length(y_raw)
       h <- input$horizon
       
       if (input$auto_arima) {
         fit <- forecast::auto.arima(y_raw)
       } else {
+        req(!is.na(input$p), !is.na(input$d), !is.na(input$q))
         fit <- forecast::Arima(y_raw, order = c(input$p, input$d, input$q))
       }
+      
+      ord <- forecast::arimaorder(fit)
+      d_used <- if (!is.na(ord["d"])) as.integer(unname(ord["d"])) else 0L
       
       fitted_vals <- as.numeric(fitted(fit))
       fc <- forecast::forecast(fit, h = h)
@@ -127,11 +124,53 @@ box_jenkins_server <- function(id) {
       }
       
       list(
+        y = y_raw,
+        d_used = d_used,
+        next_forecast = round(future_f[1], 2),
         df = df_full,
         metrics = metrics,
         coef_df = coef_df,
         model_name = as.character(fit)
       )
+    })
+    
+    output$acf_pacf_plot <- renderPlot({
+      res <- results()
+      y <- res$y
+      d_used <- res$d_used
+      
+      d_plot <- if (d_used >= 1) d_used else 1
+      diff_label <- if (d_used >= 1) {
+        paste0("d = ", d_plot)
+      } else {
+        "d = 1, model uses d = 0"
+      }
+      
+      y_diff <- diff(y, differences = d_plot)
+      
+      old_par <- par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
+      on.exit(par(old_par), add = TRUE)
+      
+      acf(y, main = "ACF of the series")
+      pacf(y, main = "PACF of the series")
+      
+      if (length(y_diff) >= 2) {
+        acf(y_diff, main = paste0("ACF after differencing (", diff_label, ")"))
+        pacf(y_diff, main = paste0("PACF after differencing (", diff_label, ")"))
+      } else {
+        plot.new()
+        title(main = paste0("ACF after differencing (", diff_label, ")"))
+        text(0.5, 0.5, "Not enough observations after differencing")
+        
+        plot.new()
+        title(main = paste0("PACF after differencing (", diff_label, ")"))
+        text(0.5, 0.5, "Not enough observations after differencing")
+      }
+    })
+    
+    output$arima_summary <- renderText({
+      res <- results()
+      sprintf("%s \u2014 next-period forecast: %.2f", res$model_name, res$next_forecast)
     })
     
     output$plot <- renderPlot({
