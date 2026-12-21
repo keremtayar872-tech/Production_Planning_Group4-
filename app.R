@@ -6,29 +6,26 @@ library(ggplot2)
 library(forecast)
 library(lpSolve)
 
-source("R/learnin_curve.R")          # Ödev 1
-source("R/utils_forecasting.R")      # Ödev 2
+source("R/utils_forecasting.R")      # ??dev 2
 source("R/mod_stationary.R")
 source("R/mod_trend.R")
 source("R/mod_seasonal.R")
 source("R/mod_box_jenkins.R")
 
-source("R/utils_aggregate.R")        # Ödev 3: Toplu Planlama
-source("R/mod_agg_heuristic.R")      # Ödev 3: Heuristic Plans
-source("R/mod_agg_lp.R")             # Ödev 3: LP Model
-source("R/mod_agg_transport.R")      # Ödev 3: Transportation Method
-source("R/mod_agg_disagg.R")         # Ödev 3: Disaggregation (Square-Root Rule)
+source("R/utils_aggregate.R")        # ??dev 3: Toplu Planlama
+source("R/mod_agg_heuristic.R")      # ??dev 3: Heuristic Plans
+source("R/mod_agg_lp.R")             # ??dev 3: LP Model
+source("R/mod_agg_transport.R")      # ??dev 3: Transportation Method
+source("R/mod_agg_disagg.R")         # ??dev 3: Disaggregation (Square-Root Rule)
 
-source("R/mod_facility_layout.R")    # Ödev 4: Facility Layout
-source("R/mod_facility_location.R")  # Ödev 4: Facility Location
+source("R/mod_facility_layout.R")    # ??dev 4: Facility Layout
+source("R/mod_facility_location.R")  # ??dev 4: Facility Location
 
-source("R/mod_inventory_planning.R") # Ödev 5: Inventory Planning
+source("R/mod_inventory_planning.R") # ??dev 5: Inventory Planning
 
 ui <- navbarPage(
   title = "Production Planning & Control",
   theme = bs_theme(bootswatch = "flatly"),
-  
-  tabPanel("Learning Curve", learnin_curve_ui("lc_1")),
   
   navbarMenu("Forecasting",
              tabPanel("Stationary Series", stationary_ui("stat_1")),
@@ -66,7 +63,6 @@ ui <- navbarPage(
 )
 
 server <- function(input, output, session) {
-  learnin_curve_server("lc_1")
   stationary_server("stat_1")
   trend_server("trend_1")
   seasonal_server("seas_1")
